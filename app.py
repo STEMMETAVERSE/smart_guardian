@@ -35,21 +35,6 @@ client = (
     if GEMINI_API_KEY else None
 )
 
-'''
-# ==========================================
-# 2. HUGGING FACE CLIENT
-# ==========================================
-
-HF_TOKEN = os.getenv("HF_TOKEN")
-
-if not HF_TOKEN and "HF_TOKEN" in st.secrets:
-    HF_TOKEN = st.secrets["HF_TOKEN"]
-
-client = (
-    InferenceClient(token=HF_TOKEN)
-    if HF_TOKEN else None
-)
-'''
 
 # ==========================================
 # 3. LOAD YOLO MODEL LOCALLY
@@ -283,84 +268,56 @@ def analyse_video(video_path):
 # ==========================================
 # 8. AI INCIDENT ASSESSMENT
 # ==========================================
-'''
-def generate_assessment(observations):
-
-    prompt = f"""
-    Analyse the following observations generated
-    by YOLO Pose from a school video.
-
-    These are movement measurements, not verified
-    incidents.
-
-    Observations:
-    {observations}
-
-    Prepare a teacher-facing incident assessment.
-
-    Include:
-    - What the computer vision system observed.
-    - Whether further review is warranted.
-    - Possible alternative explanations.
-    - Recommended human verification steps.
-    - Limitations of the available evidence.
-
-    Do not claim that bullying or assault occurred.
-    """
-
-    response = client.chat.completions.create(
-        model="Qwen/Qwen3.5-9B",
-        messages=[
-            {
-                "role": "system",
-                "content": GUARDIAN_PROMPT
-            },
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        max_tokens=400
-    )
-
-    answer = response.choices[0].message.content
-
-    return answer
-'''
 
 def generate_assessment(observations):
 
-    prompt = f"""
-    Analyse the following observations generated
-    by YOLO Pose from a school video.
+    if not observations:
+        return "No movement events were flagged."
 
-    These are movement measurements, not verified
-    incidents.
+    event_count = len(observations)
 
-    Observations:
-    {observations[:80]}
-
-    Prepare a teacher-facing incident assessment.
-
-    Include:
-    1. Incident summary
-    2. Observed movement patterns
-    3. Potential safety concern
-    4. Confidence limitations
-    5. Recommended teacher action
-
-    Consider alternative explanations.
-
-    Do not claim that bullying or assault occurred.
-    Recommend human verification.
-    """
-
-    response = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=GUARDIAN_PROMPT + "\n\n" + prompt
+    people_pairs = set(
+        (event["person_1"], event["person_2"])
+        for event in observations
     )
 
-    return response.text
+    report = f"""
+    ### Incident Summary
+
+    The computer vision system flagged
+    {event_count} movement observations.
+
+    ### Observed Movement Patterns
+
+    Rapid wrist movements were detected near
+    another person's bounding box.
+
+    The system identified {len(people_pairs)}
+    distinct person-pairs.
+
+    ### Potential Safety Concern
+
+    These observations may warrant a closer
+    review of the corresponding video segments.
+
+    ### Confidence Limitations
+
+    Movement proximity does not establish
+    physical contact, aggression or bullying.
+
+    ### Recommended Teacher Action
+
+    Review the original video around the
+    flagged timestamps.
+
+    Check the surrounding context and speak
+    with relevant individuals where appropriate.
+
+    No disciplinary conclusion should be drawn
+    from automated movement detection alone.
+    """
+
+    return report
 
 
 
