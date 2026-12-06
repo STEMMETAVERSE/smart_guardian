@@ -292,7 +292,7 @@ def generate_assessment(observations):
     """
 
     response = client.chat.completions.create(
-        model="meta-llama/Llama-3.1-8B-Instruct",
+        model="Qwen/Qwen3.5-9B",
         messages=[
             {
                 "role": "system",
