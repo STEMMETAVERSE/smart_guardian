@@ -7,3 +7,4 @@ huggingface_hub
 requests
 pillow
 lap
+google-genai
