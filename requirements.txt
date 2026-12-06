@@ -1,0 +1,8 @@
+streamlit
+ultralytics
+opencv-python-headless
+numpy
+pandas
+huggingface_hub
+opencv-python-headless
+pillow
