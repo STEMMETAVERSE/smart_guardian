@@ -3,8 +3,5 @@ ultralytics
 opencv-python-headless
 numpy
 pandas
-huggingface_hub
-requests
-pillow
 lap
 google-genai
