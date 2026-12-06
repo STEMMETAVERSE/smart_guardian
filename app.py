@@ -8,7 +8,10 @@ import numpy as np
 import pandas as pd
 
 from ultralytics import YOLO
-from huggingface_hub import InferenceClient
+#from huggingface_hub import InferenceClient
+from google import genai
+
+
 
 # ==========================================
 # 1. CONFIGURATION
@@ -20,6 +23,19 @@ st.set_page_config(
     layout="wide"
 )
 
+
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+if not GEMINI_API_KEY and "GEMINI_API_KEY" in st.secrets:
+    GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
+
+client = (
+    genai.Client(api_key=GEMINI_API_KEY)
+    if GEMINI_API_KEY else None
+)
+
+'''
 # ==========================================
 # 2. HUGGING FACE CLIENT
 # ==========================================
@@ -33,6 +49,7 @@ client = (
     InferenceClient(token=HF_TOKEN)
     if HF_TOKEN else None
 )
+'''
 
 # ==========================================
 # 3. LOAD YOLO MODEL LOCALLY
@@ -266,7 +283,7 @@ def analyse_video(video_path):
 # ==========================================
 # 8. AI INCIDENT ASSESSMENT
 # ==========================================
-
+'''
 def generate_assessment(observations):
 
     prompt = f"""
@@ -309,6 +326,42 @@ def generate_assessment(observations):
     answer = response.choices[0].message.content
 
     return answer
+'''
+
+def generate_assessment(observations):
+
+    prompt = f"""
+    Analyse the following observations generated
+    by YOLO Pose from a school video.
+
+    These are movement measurements, not verified
+    incidents.
+
+    Observations:
+    {observations[:80]}
+
+    Prepare a teacher-facing incident assessment.
+
+    Include:
+    1. Incident summary
+    2. Observed movement patterns
+    3. Potential safety concern
+    4. Confidence limitations
+    5. Recommended teacher action
+
+    Consider alternative explanations.
+
+    Do not claim that bullying or assault occurred.
+    Recommend human verification.
+    """
+
+    response = client.models.generate_content(
+        model="gemini-3.8-flash",
+        contents=GUARDIAN_PROMPT + "\n\n" + prompt
+    )
+
+    return response.text
+
 
 
 # ==========================================
@@ -387,10 +440,10 @@ if video is not None:
 
             st.header("🤖 AI Incident Assessment")
 
-            if not HF_TOKEN:
+            if not GEMINI_API_KEY:
 
                 st.error(
-                    "HF_TOKEN is missing. "
+                    "GEMINI_API_KEY is missing. "
                     "YOLO analysis is available, "
                     "but AI assessment cannot run."
                 )
