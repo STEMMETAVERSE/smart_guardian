@@ -6,3 +6,4 @@ pandas
 huggingface_hub
 requests
 pillow
+lap
